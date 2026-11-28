@@ -8,11 +8,10 @@ spring:
     name: foodrescue-backend
 
   datasource:
-    # Supabase PostgreSQL Database Connection
-    # Uses connection pooling and SSL mode required by Supabase
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://aws-0-ap-south-1.pooler.supabase.com:5432/postgres?sslmode=require}
-    username: ${SPRING_DATASOURCE_USERNAME:postgres.djcwmdkenwcmsbcaqknc}
-    password: ${SPRING_DATASOURCE_PASSWORD:postgres}
+    # Supabase PostgreSQL Database Connection (configured via .env)
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
     driver-class-name: org.postgresql.Driver
     hikari:
       maximum-pool-size: 10
@@ -41,10 +40,10 @@ spring:
           lob:
             non_contextual_creation: true
 
-# Supabase Keys & Configuration (kept exactly matching the Next.js client)
+# Supabase Keys & Configuration (configured via .env)
 supabase:
-  url: ${SUPABASE_URL:https://djcwmdkenwcmsbcaqknc.supabase.co}
-  anon-key: ${SUPABASE_ANON_KEY:eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRqY3dtZGtlbndjbXNiY2Fxa25jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0NTczMzAsImV4cCI6MjEwNzAzMzMzMH0.uMRyBib86hrwPammKfCwYJQDXcaQJGuAaYhaW9XKAaA}
+  url: ${SUPABASE_URL:}
+  anon-key: ${SUPABASE_ANON_KEY:}
   jwt:
     # Supabase JWT Secret for signature verification
     secret: ${SUPABASE_JWT_SECRET:}
