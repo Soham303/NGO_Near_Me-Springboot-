@@ -256,6 +256,84 @@ public class PickupService {
         }
     }
 
+    @Transactional
+    public PickupResponse chooseDeliveryMode(UUID pickupId, String mode) {
+        PickupEntity pickup = pickupRepository.findById(pickupId)
+                .orElseThrow(() -> new IllegalArgumentException("Pickup not found"));
+
+        pickup.setDeliveryMode(mode);
+        if ("self_delivery".equalsIgnoreCase(mode)) {
+            pickup.setBonusPoints(25);
+            pickup.setStatus(PickupStatus.ON_THE_WAY);
+            if (pickup.getStartedAt() == null) {
+                pickup.setStartedAt(Instant.now());
+            }
+        } else {
+            pickup.setBonusPoints(0);
+            pickup.setVolunteerAccepted(false);
+        }
+        pickup = pickupRepository.save(pickup);
+        return getPickupById(pickup.getId());
+    }
+
+    @Transactional
+    public PickupResponse volunteerAccept(UUID pickupId, UUID volunteerId) {
+        PickupEntity pickup = pickupRepository.findById(pickupId)
+                .orElseThrow(() -> new IllegalArgumentException("Pickup not found"));
+
+        pickup.setVolunteerAccepted(true);
+        if (volunteerId != null) {
+            pickup.setVolunteerId(volunteerId);
+        }
+        pickup.setStatus(PickupStatus.ON_THE_WAY);
+        if (pickup.getStartedAt() == null) {
+            pickup.setStartedAt(Instant.now());
+        }
+        pickup = pickupRepository.save(pickup);
+        try {
+            notificationService.notifyOnTheWay(pickup);
+        } catch (Exception e) {
+            log.error("Failed to send notification on volunteer accept", e);
+        }
+        return getPickupById(pickup.getId());
+    }
+
+    @Transactional
+    public PickupResponse markPickedUp(UUID pickupId) {
+        PickupEntity pickup = pickupRepository.findById(pickupId)
+                .orElseThrow(() -> new IllegalArgumentException("Pickup not found"));
+
+        pickup.setStatus(PickupStatus.COLLECTED);
+        pickup.setCollectedAt(Instant.now());
+        pickup = pickupRepository.save(pickup);
+        try {
+            notificationService.notifyCollected(pickup);
+        } catch (Exception e) {
+            log.error("Failed to send notification on markPickedUp", e);
+        }
+        return getPickupById(pickup.getId());
+    }
+
+    @Transactional
+    public PickupResponse markDelivered(UUID pickupId) {
+        PickupEntity pickup = pickupRepository.findById(pickupId)
+                .orElseThrow(() -> new IllegalArgumentException("Pickup not found"));
+
+        ListingEntity listing = listingRepository.findById(pickup.getListingId()).orElse(null);
+        pickup.setStatus(PickupStatus.COMPLETED);
+        pickup.setCompletedAt(Instant.now());
+        if (pickup.getPortionsReceived() == null && listing != null) {
+            pickup.setPortionsReceived(listing.getPortionsListed());
+        }
+        pickup = pickupRepository.save(pickup);
+
+        if (listing != null) {
+            listing.setStatus(ListingStatus.COMPLETED);
+            listingRepository.save(listing);
+        }
+        return getPickupById(pickup.getId());
+    }
+
     private PickupResponse toResponse(PickupEntity p, ListingEntity listing, HotelEntity hotel,
                                       NgoEntity ngo, VolunteerEntity vol, List<String> tags) {
         ListingResponse listingResp = null;
@@ -303,6 +381,9 @@ public class PickupService {
                 .currentLat(p.getCurrentLat())
                 .currentLng(p.getCurrentLng())
                 .etaMinutes(p.getEtaMinutes())
+                .deliveryMode(p.getDeliveryMode())
+                .volunteerAccepted(p.getVolunteerAccepted())
+                .bonusPoints(p.getBonusPoints())
                 .tags(tags)
                 .createdAt(p.getCreatedAt())
                 .build();

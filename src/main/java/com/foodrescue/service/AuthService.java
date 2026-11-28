@@ -34,7 +34,7 @@ public class AuthService {
         VolunteerEntity volunteer = null;
 
         if (profile != null) {
-            if (profile.getRole() == UserRole.HOTEL) {
+            if (profile.getRole() == UserRole.HOTEL || profile.getRole() == UserRole.GUEST) {
                 hotel = hotelRepository.findByOwnerId(userId).orElse(null);
             } else if (profile.getRole() == UserRole.NGO) {
                 ngo = ngoRepository.findByOwnerId(userId).orElse(null);
@@ -70,7 +70,7 @@ public class AuthService {
         VolunteerEntity volunteer = null;
 
         // 2. Create Role Entity
-        if (request.getRole() == UserRole.HOTEL && request.getHotelData() != null) {
+        if ((request.getRole() == UserRole.HOTEL || request.getRole() == UserRole.GUEST) && request.getHotelData() != null) {
             String baseSlug = request.getHotelData().getName()
                     .toLowerCase()
                     .replaceAll("[^a-z0-9]+", "-")

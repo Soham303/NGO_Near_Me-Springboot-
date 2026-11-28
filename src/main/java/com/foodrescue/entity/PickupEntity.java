@@ -78,6 +78,17 @@ public class PickupEntity {
     @Column(name = "eta_minutes")
     private Integer etaMinutes;
 
+    @Column(name = "delivery_mode")
+    private String deliveryMode;
+
+    @Column(name = "volunteer_accepted", nullable = false)
+    @Builder.Default
+    private Boolean volunteerAccepted = false;
+
+    @Column(name = "bonus_points", nullable = false)
+    @Builder.Default
+    private Integer bonusPoints = 0;
+
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;

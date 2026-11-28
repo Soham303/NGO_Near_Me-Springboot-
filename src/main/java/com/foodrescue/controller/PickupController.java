@@ -85,4 +85,32 @@ public class PickupController {
         pickupService.assignVolunteer(id, volunteerId);
         return ResponseEntity.ok(ApiResponse.ok("Volunteer assigned successfully", null));
     }
+
+    @PostMapping("/{id}/choose-delivery")
+    public ResponseEntity<ApiResponse<PickupResponse>> chooseDeliveryMode(
+            @PathVariable("id") UUID id,
+            @RequestParam("mode") String mode) {
+        PickupResponse updated = pickupService.chooseDeliveryMode(id, mode);
+        return ResponseEntity.ok(ApiResponse.ok("Delivery mode selected: " + mode, updated));
+    }
+
+    @PostMapping("/{id}/volunteer-accept")
+    public ResponseEntity<ApiResponse<PickupResponse>> volunteerAccept(
+            @PathVariable("id") UUID id,
+            @RequestParam(value = "volunteerId", required = false) UUID volunteerId) {
+        PickupResponse updated = pickupService.volunteerAccept(id, volunteerId);
+        return ResponseEntity.ok(ApiResponse.ok("Volunteer accepted pickup request", updated));
+    }
+
+    @PostMapping("/{id}/picked-up")
+    public ResponseEntity<ApiResponse<PickupResponse>> markPickedUp(@PathVariable("id") UUID id) {
+        PickupResponse updated = pickupService.markPickedUp(id);
+        return ResponseEntity.ok(ApiResponse.ok("Food marked as picked up", updated));
+    }
+
+    @PostMapping("/{id}/delivered")
+    public ResponseEntity<ApiResponse<PickupResponse>> markDelivered(@PathVariable("id") UUID id) {
+        PickupResponse updated = pickupService.markDelivered(id);
+        return ResponseEntity.ok(ApiResponse.ok("Food marked as delivered", updated));
+    }
 }

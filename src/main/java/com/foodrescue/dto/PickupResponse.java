@@ -33,6 +33,9 @@ public class PickupResponse {
     private Double currentLat;
     private Double currentLng;
     private Integer etaMinutes;
+    private String deliveryMode;
+    private Boolean volunteerAccepted;
+    private Integer bonusPoints;
     private List<String> tags;
     private Instant createdAt;
 }

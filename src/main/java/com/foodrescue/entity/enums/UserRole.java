@@ -8,7 +8,8 @@ public enum UserRole {
     NGO("ngo"),
     VOLUNTEER("volunteer"),
     PUBLIC("public"),
-    ADMIN("admin");
+    ADMIN("admin"),
+    GUEST("guest");
 
     private final String value;
 
