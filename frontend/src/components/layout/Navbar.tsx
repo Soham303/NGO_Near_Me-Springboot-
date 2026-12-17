@@ -23,8 +23,16 @@ import {
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { currentUser, activeHotel, isAuthenticated, signOut } = useFoodRescue();
+  const { currentUser, activeHotel, activeNGO, isAuthenticated, signOut } = useFoodRescue();
   const [showMenu, setShowMenu] = useState(false);
+
+  const displayName = !isAuthenticated
+    ? 'Guest'
+    : currentUser.role === 'hotel' || currentUser.role === 'guest'
+    ? activeHotel?.name || currentUser.full_name
+    : currentUser.role === 'ngo'
+    ? activeNGO?.name || currentUser.full_name
+    : currentUser.full_name;
 
   const getNavLinks = () => {
     switch (currentUser.role) {
@@ -132,8 +140,8 @@ export function Navbar() {
               />
               <div className="hidden lg:block text-left">
                 <div className="flex items-center gap-1">
-                  <p className="text-xs font-bold text-neutral-text truncate max-w-[120px]">
-                    {isAuthenticated ? currentUser.full_name : 'Guest'}
+                  <p className="text-xs font-bold text-neutral-text truncate max-w-[160px]">
+                    {displayName}
                   </p>
                   {isAuthenticated && (
                     <span className="w-2 h-2 rounded-full bg-emerald-500" title="Authenticated session" />
@@ -150,7 +158,7 @@ export function Navbar() {
               <div className="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-neutral-border p-2 z-50 animate-in fade-in slide-in-from-top-2">
                 <div className="p-2 border-b border-neutral-border/60 mb-1">
                   <p className="text-xs font-bold text-neutral-text truncate">
-                    {isAuthenticated ? currentUser.full_name : 'Not Signed In'}
+                    {isAuthenticated ? displayName : 'Not Signed In'}
                   </p>
                   {isAuthenticated && currentUser.email && (
                     <p className="text-[11px] text-neutral-muted truncate">{currentUser.email}</p>
