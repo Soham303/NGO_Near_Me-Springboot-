@@ -1,9 +1,20 @@
+# Backend (Java / Maven)
 target/
+backend/target/
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
+# Frontend (Node / Next.js)
+node_modules/
+frontend/node_modules/
+.next/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+next-env.d.ts
+
+# IDEs
 .apt_generated
 .classpath
 .factorypath
@@ -11,26 +22,17 @@ target/
 .settings
 .springBeans
 .sts4-cache
-
-### IntelliJ IDEA ###
 .idea
 *.iws
 *.iml
 *.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
-/dist/
-/nbdist/
-/nbactions.xml
-/nb-configuration.xml
-/nbproject/private/
-
-### VS Code ###
 .vscode/
+.DS_Store
 
-### Secrets ###
+# Secrets
 .env
 .env.*
+**/.env
+**/.env.*
+!**/.env.example
 !.env.example
