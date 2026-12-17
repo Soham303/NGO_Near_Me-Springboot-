@@ -17,7 +17,8 @@ import {
   HeartHandshake,
   LogOut,
   LogIn,
-  UserCheck
+  UserCheck,
+  User
 } from 'lucide-react';
 
 export function Navbar() {
@@ -176,6 +177,17 @@ export function Navbar() {
                     )}
                   </div>
                 </div>
+
+                {isAuthenticated && (
+                  <Link
+                    href="/profile"
+                    onClick={() => setShowMenu(false)}
+                    className="flex items-center gap-2 w-full p-2 text-xs font-bold text-neutral-text hover:bg-neutral-bg rounded-lg transition-all mb-1"
+                  >
+                    <User className="w-4 h-4 text-primary" />
+                    <span>My Profile</span>
+                  </Link>
+                )}
 
                 <Link
                   href="/auth"
