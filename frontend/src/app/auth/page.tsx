@@ -106,7 +106,7 @@ export default function AuthPage() {
         setSuccessMsg(`Signed in as ${res.profile?.full_name || role.toUpperCase()}! Redirecting...`);
         setTimeout(() => {
           const r = res.profile?.role || role;
-          if (r === 'hotel' || r === 'guest') router.push('/hotel/post');
+          if (r === 'hotel' || r === 'guest') router.push('/hotel/listings');
           else if (r === 'ngo') router.push('/ngo/map');
           else if (r === 'volunteer') router.push('/volunteer/active');
           else if (r === 'admin') router.push('/admin');
@@ -116,7 +116,7 @@ export default function AuthPage() {
         switchRole(role);
         setSuccessMsg(`Preview Mode: Signed in as ${role.toUpperCase()}. Redirecting...`);
         setTimeout(() => {
-          if (role === 'hotel' || role === 'guest') router.push('/hotel/post');
+          if (role === 'hotel' || role === 'guest') router.push('/hotel/listings');
           else if (role === 'ngo') router.push('/ngo/map');
           else if (role === 'volunteer') router.push('/volunteer/active');
           else router.push('/');
@@ -148,7 +148,7 @@ export default function AuthPage() {
         setSuccessMsg(`Welcome back, ${res.profile?.full_name || 'User'}! Redirecting...`);
         setTimeout(() => {
           const role = res.profile?.role || activeTab;
-          if (role === 'hotel' || role === 'guest') router.push('/hotel/post');
+          if (role === 'hotel' || role === 'guest') router.push('/hotel/listings');
           else if (role === 'ngo') router.push('/ngo/map');
           else if (role === 'volunteer') router.push('/volunteer/active');
           else if (role === 'admin') router.push('/admin');
@@ -159,7 +159,7 @@ export default function AuthPage() {
         switchRole(activeTab);
         setSuccessMsg(`Preview Mode: Authenticated as ${activeTab.toUpperCase()}. Redirecting...`);
         setTimeout(() => {
-          if (activeTab === 'hotel' || activeTab === 'guest') router.push('/hotel/post');
+          if (activeTab === 'hotel' || activeTab === 'guest') router.push('/hotel/listings');
           else if (activeTab === 'ngo') router.push('/ngo/map');
           else if (activeTab === 'volunteer') router.push('/volunteer/active');
           else router.push('/');
@@ -232,7 +232,7 @@ export default function AuthPage() {
           await refreshData();
           setSuccessMsg(`Registration successful! Welcome to the network.`);
           setTimeout(() => {
-            if (activeTab === 'hotel') router.push('/hotel/post');
+            if (activeTab === 'hotel' || activeTab === 'guest') router.push('/hotel/listings');
             else if (activeTab === 'ngo') router.push('/ngo/map');
             else if (activeTab === 'volunteer') router.push('/volunteer/active');
             else router.push('/');
@@ -246,7 +246,7 @@ export default function AuthPage() {
         switchRole(activeTab);
         setSuccessMsg(`Preview Mode: Registration recorded for ${fullName || activeTab}. Redirecting...`);
         setTimeout(() => {
-          if (activeTab === 'hotel') router.push('/hotel/post');
+          if (activeTab === 'hotel' || activeTab === 'guest') router.push('/hotel/listings');
           else if (activeTab === 'ngo') router.push('/ngo/map');
           else if (activeTab === 'volunteer') router.push('/volunteer/active');
           else router.push('/');
