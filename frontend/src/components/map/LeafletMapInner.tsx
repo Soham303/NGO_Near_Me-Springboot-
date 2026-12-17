@@ -39,6 +39,9 @@ export default function LeafletMapInner({
   const contextData = useFoodRescue();
   const hotels = propHotels || contextData.hotels || [];
   const ngos = propNgos || contextData.ngos || [];
+  const scores = contextData.scores || [];
+  const pickups = contextData.pickups || [];
+  const allListings = (listings && listings.length > 0 ? listings : contextData.listings) || [];
 
   // Initialize Map strictly centered on Pune City
   useEffect(() => {
@@ -136,11 +139,41 @@ export default function LeafletMapInner({
         });
 
         const hotelMarker = L.marker([lat, lng], { icon: hotelIcon, zIndexOffset: 300 });
+        const hotelScore = scores.find((s) => s.hotel_id === hotel.id);
+        const hotelListings = allListings.filter((l) => l.hotel_id === hotel.id);
+        const openListings = hotelListings.filter((l) => l.status === 'posted');
+        const listingSummary =
+          hotelListings.length === 0
+            ? 'No listings yet'
+            : hotelListings
+                .slice(0, 2)
+                .map((l) => `• ${l.title} (${l.portions_listed} portions)`)
+                .join('<br/>') +
+              (hotelListings.length > 2 ? `<br/>+${hotelListings.length - 2} more` : '');
+
+        const scoreVal = hotelScore ? Math.round(hotelScore.composite) : 0;
+        hotelMarker.bindTooltip(
+          `
+          <div style="font-family: inherit; font-size: 12px; line-height: 1.4; min-width: 190px; max-width: 240px;">
+            <div style="font-weight: 800; color: #065F46; margin-bottom: 2px;">🏨 ${hotel.name}</div>
+            <div style="font-size: 11px; color: #374151; margin-bottom: 4px;">
+              🏆 Score: <strong>${scoreVal}/100</strong>${hotelScore?.tier ? ` (${hotelScore.tier})` : ''}
+            </div>
+            <div style="font-size: 11px; color: #059669; font-weight: 700;">
+              📦 Listings: ${openListings.length} open / ${hotelListings.length} total
+            </div>
+            <div style="font-size: 10.5px; color: #4B5563; margin-top: 2px; white-space: normal;">
+              ${listingSummary}
+            </div>
+          </div>
+          `,
+          { direction: 'top', offset: [0, -24], opacity: 0.96 }
+        );
         hotelMarker.bindPopup(`
           <div style="font-family: inherit; font-size: 13px; line-height: 1.4; min-width: 170px;">
             <strong style="color: #1F2933; font-size: 13px;">🏨 ${hotel.name}</strong><br/>
             <span style="color: #6B7280; font-size: 11px;">📍 ${hotel.address || 'Pune City'}</span><br/>
-            <span style="color: #059669; font-weight: bold; font-size: 11px;">Registered Hotel Partner</span>
+            <span style="color: #059669; font-weight: bold; font-size: 11px;">Score: ${scoreVal}/100 • ${hotelListings.length} listings</span>
           </div>
         `);
         layer.addLayer(hotelMarker);
@@ -174,11 +207,36 @@ export default function LeafletMapInner({
         });
 
         const ngoMarker = L.marker([lat, lng], { icon: ngoIcon, zIndexOffset: 300 });
+        const ngoPickups = pickups.filter((p) => p.ngo_id === ngo.id);
+        const activeNgoPickups = ngoPickups.filter((p) =>
+          ['claimed', 'on_the_way', 'collected'].includes(p.status)
+        );
+        const completedNgoPickups = ngoPickups.filter((p) => p.status === 'completed');
+        const trustPct = ngo.trust_score != null ? (ngo.trust_score <= 1 ? Math.round(ngo.trust_score * 100) : Math.round(ngo.trust_score)) : 95;
+        const ngoScorePts = trustPct + completedNgoPickups.length * 10;
+
+        ngoMarker.bindTooltip(
+          `
+          <div style="font-family: inherit; font-size: 12px; line-height: 1.4; min-width: 190px; max-width: 240px;">
+            <div style="font-weight: 800; color: #9A3412; margin-bottom: 2px;">🤝 ${ngo.name}</div>
+            <div style="font-size: 11px; color: #374151; margin-bottom: 4px;">
+              🏆 Score: <strong>${ngoScorePts} pts</strong> • Trust: ${trustPct}%
+            </div>
+            <div style="font-size: 11px; color: #EA580C; font-weight: 700;">
+              📦 Rescues: ${activeNgoPickups.length} active / ${completedNgoPickups.length} completed
+            </div>
+            <div style="font-size: 10.5px; color: #4B5563; margin-top: 2px;">
+              Capacity: ${ngo.capacity_portions || 400} portions/day
+            </div>
+          </div>
+          `,
+          { direction: 'top', offset: [0, -24], opacity: 0.96 }
+        );
         ngoMarker.bindPopup(`
           <div style="font-family: inherit; font-size: 13px; line-height: 1.4; min-width: 170px;">
             <strong style="color: #1F2933; font-size: 13px;">🤝 ${ngo.name}</strong><br/>
             <span style="color: #6B7280; font-size: 11px;">📍 ${ngo.address || 'Pune City'}</span><br/>
-            <span style="color: #EA580C; font-weight: bold; font-size: 11px;">Capacity: ${ngo.capacity_portions || 400} portions/day</span>
+            <span style="color: #EA580C; font-weight: bold; font-size: 11px;">Score: ${ngoScorePts} pts • Capacity: ${ngo.capacity_portions || 400} portions/day</span>
           </div>
         `);
         layer.addLayer(ngoMarker);
@@ -186,7 +244,7 @@ export default function LeafletMapInner({
     }
 
     // Map-based listing & live GPS tracking is currently disabled; only Hotels and NGOs are displayed on the map.
-  }, [hotels, ngos, showHotels, showNgos]);
+  }, [hotels, ngos, showHotels, showNgos, scores, pickups, allListings]);
 
   // Recentre Button handler - reset to Pune Center
   const handleRecentre = () => {
