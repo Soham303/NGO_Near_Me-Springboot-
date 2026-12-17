@@ -299,37 +299,35 @@ export default function HotelListingsPage() {
                 })()}
 
                 {/* Self-Delivery Progress Prompts */}
-                {relatedPickup && relatedPickup.delivery_mode === 'self_delivery' && relatedPickup.status === 'on_the_way' && (
-                  <div className="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs font-bold text-emerald-900">
-                      Self-Delivery Active (+{relatedPickup.bonus_points || 25} pts): Ready to mark food picked up/dispatched?
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => markFoodPickedUp(relatedPickup.id)}
-                      className="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5"
-                    >
-                      <PackageCheck className="w-3.5 h-3.5" />
-                      <span>Food Picked Up / On Way</span>
-                    </button>
-                  </div>
-                )}
-
-                {relatedPickup && relatedPickup.delivery_mode === 'self_delivery' && relatedPickup.status === 'collected' && (
-                  <div className="mt-4 p-3 rounded-xl bg-teal-50 border border-teal-200 flex flex-wrap items-center justify-between gap-3">
-                    <span className="text-xs font-bold text-teal-900">
-                      Confirm once food has been handed over at {relatedPickup.ngo_name || 'the NGO'}:
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => markFoodDelivered(relatedPickup.id)}
-                      className="px-3.5 py-2 rounded-lg bg-teal-600 text-white text-xs font-bold hover:bg-teal-700 flex items-center gap-1.5"
-                    >
-                      <CheckCircle2 className="w-3.5 h-3.5" />
-                      <span>Mark Food Delivered</span>
-                    </button>
-                  </div>
-                )}
+                {relatedPickup &&
+                  relatedPickup.delivery_mode === 'self_delivery' &&
+                  (relatedPickup.status === 'on_the_way' || relatedPickup.status === 'collected') && (
+                    <div className="mt-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                      <span className="text-xs font-bold text-emerald-900">
+                        Self-Delivery Active (+{relatedPickup.bonus_points || 25} pts): Confirm once handed over at {relatedPickup.ngo_name || 'the NGO'}.
+                      </span>
+                      <div className="flex flex-wrap items-center gap-2">
+                        {relatedPickup.status === 'on_the_way' && (
+                          <button
+                            type="button"
+                            onClick={() => markFoodPickedUp(relatedPickup.id)}
+                            className="px-3.5 py-2 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 flex items-center gap-1.5"
+                          >
+                            <PackageCheck className="w-3.5 h-3.5" />
+                            <span>Picked Up</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => markFoodDelivered(relatedPickup.id)}
+                          className="px-3.5 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 flex items-center gap-1.5 shadow-sm"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Delivered</span>
+                        </button>
+                      </div>
+                    </div>
+                  )}
               </div>
             );
           })
